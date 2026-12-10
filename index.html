@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nihongo Cards</title>
+  <meta name="description" content="Spaced repetition flash cards for Minna no Nihongo I & II vocabulary and grammar, basic kanji and everyday phrases">
+  <meta name="theme-color" content="#c0392b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="backBtn" aria-label="Back" hidden>‹</button>
+    <h1 id="title">Nihongo Cards</h1>
+    <nav class="tabs" id="tabs">
+      <button data-view="home" class="active">Decks</button>
+      <button data-view="media">Read &amp; Watch</button>
+      <button data-view="browse">Browse</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Home / deck selection -->
+    <section id="view-home" class="view active">
+      <div class="segments" id="sections" role="tablist"></div>
+      <p class="hint section-desc" id="sectionDesc"></p>
+      <div class="summary card-panel">
+        <div class="stat"><span id="statNew">0</span><label>New</label></div>
+        <div class="stat"><span id="statLearn">0</span><label>Learning</label></div>
+        <div class="stat"><span id="statDue">0</span><label>Due</label></div>
+      </div>
+      <button class="primary big" id="studyBtn">Study now</button>
+      <p class="hint" id="studyHint"></p>
+
+      <div class="deck-tools">
+        <button class="link" id="selAll">Select all</button>
+        <button class="link" id="selNone">Clear</button>
+      </div>
+      <div id="deckList"></div>
+    </section>
+
+    <!-- Study -->
+    <section id="view-study" class="view">
+      <div class="progress-row">
+        <span class="pill new" id="qNew">0</span>
+        <span class="pill learn" id="qLearn">0</span>
+        <span class="pill due" id="qDue">0</span>
+      </div>
+
+      <div class="flashcard" id="flashcard" tabindex="0">
+        <div class="card-meta" id="cardMeta"></div>
+        <div class="front" id="cardFront"></div>
+        <div class="back" id="cardBack" hidden></div>
+        <button class="speak" id="speakBtn" aria-label="Pronounce" title="Pronounce (P)">🔊</button>
+      </div>
+
+      <div class="answer-bar">
+        <button class="primary big" id="showBtn">Show answer <kbd>Space</kbd></button>
+        <div class="grades" id="grades" hidden>
+          <button class="grade again" data-g="1"><small id="iv1"></small>Again</button>
+          <button class="grade hard"  data-g="2"><small id="iv2"></small>Hard</button>
+          <button class="grade good"  data-g="3"><small id="iv3"></small>Good</button>
+          <button class="grade easy"  data-g="4"><small id="iv4"></small>Easy</button>
+        </div>
+      </div>
+
+      <div class="done card-panel" id="doneMsg" hidden>
+        <h2>お疲れさま！</h2>
+        <p id="doneText">You're done for now.</p>
+        <button class="primary" id="doneHome">Back to decks</button>
+      </div>
+    </section>
+
+    <!-- Read & Watch -->
+    <section id="view-media" class="view">
+      <div class="segments three" id="mediaFilter">
+        <button data-k="all" class="active">All</button>
+        <button data-k="read">Reading</button>
+        <button data-k="watch">Video</button>
+      </div>
+      <div class="media-bar">
+        <span class="hint" id="feedStatus"></span>
+        <label class="check small-check"><input type="checkbox" id="hideDone"> Hide done</label>
+      </div>
+      <h2 class="list-head">Latest</h2>
+      <ul class="media-list" id="mediaLatest"></ul>
+      <h2 class="list-head" id="libraryHead">Reading library</h2>
+      <ul class="media-list" id="mediaLibrary"></ul>
+      <p class="hint center">Tip: “Jisho” breaks a headline down word by word. Content belongs to its publishers and opens on their sites.</p>
+    </section>
+
+    <!-- Browse -->
+    <section id="view-browse" class="view">
+      <div class="browse-bar">
+        <select id="browseSection" aria-label="Section"></select>
+        <input type="search" id="search" placeholder="Search Japanese or English…" autocomplete="off">
+      </div>
+      <p class="hint" id="browseCount"></p>
+      <p class="hint" id="browseTip" hidden>Tap a kanji to practise writing it.</p>
+      <ul class="word-list" id="wordList"></ul>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view">
+      <div class="card-panel form">
+        <h2>Study</h2>
+        <label>New cards per day (each section)
+          <input type="number" id="setNew" min="0" max="500">
+        </label>
+        <label>Max reviews per day (each section)
+          <input type="number" id="setRev" min="0" max="9999">
+        </label>
+        <div id="dirSettings"></div>
+        <label>Vocabulary shows
+          <select id="setScript">
+            <option value="both">Kanji with kana reading</option>
+            <option value="kanji">Kanji only (reading on back)</option>
+            <option value="kana">Kana only</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="setAutoSpeak"> Auto-play pronunciation</label>
+      </div>
+
+      <div class="card-panel form">
+        <h2>Progress</h2>
+        <p class="hint">Progress is stored on this device only.</p>
+        <div class="row">
+          <button id="exportBtn">Export backup</button>
+          <label class="button">Import backup<input type="file" id="importFile" accept="application/json" hidden></label>
+        </div>
+        <button class="danger" id="resetBtn">Reset all progress</button>
+      </div>
+      <p class="hint center">Keys: <kbd>Space</kbd> flip · <kbd>1</kbd>–<kbd>4</kbd> grade · <kbd>P</kbd> speak · <kbd>Z</kbd> undo stroke · <kbd>R</kbd> replay stroke order</p>
+      <p class="hint center credits">Stroke order data from <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a> © Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>
+    </section>
+  </main>
+
+  <dialog id="practice" class="practice">
+    <div class="practice-head">
+      <button class="icon-btn" id="pracPrev" aria-label="Previous kanji">‹</button>
+      <div class="practice-info" id="pracInfo"></div>
+      <button class="icon-btn" id="pracNext" aria-label="Next kanji">›</button>
+    </div>
+    <div class="pad-modes" id="pracModes" role="radiogroup" aria-label="Guide">
+      <button data-m="order">Stroke order</button>
+      <button data-m="trace">Trace</button>
+      <button data-m="blank">Blank</button>
+    </div>
+    <div id="pracPad"></div>
+    <div class="practice-foot">
+      <span class="hint" id="pracHint"></span>
+      <button id="pracSpeak" aria-label="Pronounce">🔊</button>
+      <button class="primary" id="pracClose">Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="videoDlg" class="video-dlg">
+    <div class="video-frame" id="videoFrame"></div>
+    <div class="video-foot">
+      <div class="video-title" id="videoTitle"></div>
+      <a id="videoLink" target="_blank" rel="noopener">Open in YouTube</a>
+      <button class="primary" id="videoClose">Done</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="data/vocab1.js"></script>
+  <script src="data/vocab2.js"></script>
+  <script src="data/grammar.js"></script>
+  <script src="data/kanji.js"></script>
+  <script src="data/phrases.js"></script>
+  <script src="js/srs.js"></script>
+  <script src="data/strokes.js"></script>
+  <script src="js/pad.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

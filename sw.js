@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'nihongo-cards-v7';
+const VERSION = 'nihongo-cards-v8';
 const ASSETS = [
   './',
   'index.html',

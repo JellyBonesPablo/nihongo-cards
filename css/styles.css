@@ -247,6 +247,11 @@ legend { color: var(--muted); font-size: 14px; padding: 0 6px; }
 .pad-tools button {
   border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 5px 12px; font-size: 14px;
 }
+.trace-btn {
+  margin-top: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  border-radius: 10px; padding: 8px 16px; font-size: 15px;
+}
+.trace-btn kbd { margin-left: 4px; }
 .pad-count { color: var(--muted); font-size: 13px; min-width: 70px; }
 .flashcard[data-sec="k"] .back .kanji-big { font-size: 72px; }
 

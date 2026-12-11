@@ -419,9 +419,26 @@
     $('#showBtn').hidden = true;
     $('#grades').hidden = false;
     if (pad) pad.setGuide(current.item.ch, 'answer');
+    else if (current.item.sec === 'k') {
+      // Optional tracing on "kanji → meaning" cards; grading straight away skips it.
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'trace-btn'; b.id = 'traceBtn';
+      b.innerHTML = '✍ Practice tracing <kbd>T</kbd>';
+      b.onclick = (e) => { e.stopPropagation(); startTrace(); };
+      $('#cardBack').appendChild(b);
+    }
     const now = Date.now();
     for (let g = 1; g <= 4; g++) $(`#iv${g}`).textContent = formatIvl(answer(current.state, g, now, true), now);
     if (settings.autoSpeak && (current.dir === 'p' || current.item.sec === 'g')) speak(current.item);
+  }
+
+  function startTrace() {
+    if (!current || !revealed || pad || current.item.sec !== 'k') return;
+    $('#traceBtn')?.remove();
+    pad = window.KanjiPad.createPad({ size: padSize() });
+    $('#cardBack').appendChild(pad.el);
+    pad.setGuide(current.item.ch, 'trace');
+    pad.el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function grade(g) {
@@ -449,6 +466,7 @@
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); revealed ? grade(3) : reveal(); }
     else if (['1', '2', '3', '4'].includes(e.key)) grade(Number(e.key));
     else if (e.key.toLowerCase() === 'p') current && speak(current.item);
+    else if (e.key.toLowerCase() === 't' && revealed) startTrace();
     else if (e.key.toLowerCase() === 'z' && pad) pad.undo();
     else if (e.key.toLowerCase() === 'r' && pad && revealed) pad.replay();
     else if (e.key === 'Escape') show('home');
